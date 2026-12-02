@@ -1,0 +1,28 @@
+{% extends "auth/campaign_base.html" %}
+{% block title %}Donor Profile{% endblock %}
+{% block page_heading %}Donor Profile{% endblock %}
+{% block content %}
+<section class="campaign-detail-heading">
+    <div><p class="section-label">DONOR PROFILE</p><h1>{{ donor.get_full_name|default:donor.username }}</h1><span class="campaign-status {% if donor.is_active %}status-active{% else %}status-cancelled{% endif %}">{% if donor.is_active %}Active account{% else %}Deactivated account{% endif %}</span></div>
+    <div class="campaign-detail-actions"><a class="btn" href="{% url 'donor_edit' donor.pk %}">Edit details</a>{% if donor.is_active %}<a class="campaign-danger-action" href="{% url 'donor_deactivate' donor.pk %}">Deactivate</a>{% else %}<form method="post" action="{% url 'donor_activate' donor.pk %}">{% csrf_token %}<button class="btn" type="submit">Reactivate</button></form>{% endif %}</div>
+</section>
+<section class="campaign-detail-card donor-profile-card">
+    <h2>Contact details</h2>
+    <dl class="campaign-facts">
+        <div><dt>Email</dt><dd>{{ donor.email|default:"Not provided" }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ donor.profile.phone|default:"Not provided" }}</dd></div>
+        <div><dt>Registered</dt><dd>{{ donor.date_joined|date:"F j, Y" }}</dd></div>
+        <div><dt>Address</dt><dd>{{ donor.profile.address|default:"Not provided" }}</dd></div>
+        <div><dt>Total donated</dt><dd>₹{{ total_donated|floatformat:2 }}</dd></div>
+        <div><dt>Donation count</dt><dd>{{ donation_count }}</dd></div>
+    </dl>
+</section>
+<section class="dashboard-panel donor-history-panel">
+    <div class="panel-heading"><div><h2>Donation history</h2><p>Linked records and their payment status.</p></div></div>
+    <div class="campaign-table-scroll"><table class="campaign-table">
+        <thead><tr><th>Date</th><th>Campaign</th><th>Cause</th><th>Amount</th><th>Payment</th></tr></thead>
+        <tbody>{% for donation in donations %}<tr><td>{{ donation.created_at|date:"M j, Y" }}</td><td>{% if donation.campaign %}<a href="{% url 'campaign_detail' donation.campaign_id %}">{{ donation.campaign.title }}</a>{% else %}—{% endif %}</td><td>{{ donation.cause }}</td><td>₹{{ donation.amount|floatformat:2 }}</td><td>{% if donation.payment %}{{ donation.payment.get_status_display }}{% else %}No payment record{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="campaign-empty">No donations are linked to this donor account.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+<a class="campaign-back-link" href="{% url 'donor_list' %}">← Back to all donors</a>
+{% endblock %}

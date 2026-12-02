@@ -1,0 +1,32 @@
+<div class="campaign-category-fields">
+    <div class="campaign-field campaign-category-select-field">
+        <label id="campaign-categories-label">Existing Categories</label>
+        <details class="campaign-category-select">
+            <summary id="campaign-category-summary">Select categories</summary>
+            <div class="campaign-category-options" role="group" aria-labelledby="campaign-categories-label">
+                {% for category in categories %}
+                <label for="campaign-category-{{ category.pk }}"><input id="campaign-category-{{ category.pk }}" type="checkbox" name="categories" value="{{ category.pk }}"{% if category.pk|stringformat:"s" in selected_category_ids %} checked{% endif %}>{{ category.name }}</label>
+                {% empty %}<p>No categories available yet.</p>{% endfor %}
+            </div>
+        </details>
+        {% for error in form.categories.errors %}<span class="campaign-field-error" role="alert">{{ error }}</span>{% endfor %}
+    </div>
+    <div class="campaign-field campaign-custom-category-field">
+        <label for="{{ form.custom_category.id_for_label }}">Custom Category</label>
+        {{ form.custom_category }}
+        {% for error in form.custom_category.errors %}<span class="campaign-field-error" role="alert">{{ error }}</span>{% endfor %}
+    </div>
+</div>
+<script>
+(() => {
+  const selector = document.querySelector('.campaign-category-select');
+  const summary = document.getElementById('campaign-category-summary');
+  if (!selector || !summary) return;
+  const update = () => {
+    const selected = [...selector.querySelectorAll('input[name="categories"]:checked')].map(input => input.closest('label').textContent.trim());
+    summary.textContent = selected.length ? selected.join(', ') : 'Select categories';
+  };
+  selector.addEventListener('change', update);
+  update();
+})();
+</script>

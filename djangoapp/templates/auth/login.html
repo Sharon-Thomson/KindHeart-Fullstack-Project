@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in | KindHeart</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="auth-page">
+{% include 'partials/nav.html' %}
+<main class="auth-section">
+    <div class="auth-layout">
+        {% if messages %}<div class="auth-messages" role="status">{% for message in messages %}<p class="{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+        <form method="post" class="auth-card" novalidate>
+            {% csrf_token %}
+            <p class="eyebrow">WELCOME BACK</p>
+            <h1>Log in</h1>
+            <p class="auth-intro">Continue being part of a community that cares.</p>
+            {% if session_expired %}<p class="form-errors" role="alert">Your session has expired. Please log in again.</p>{% endif %}
+            {% if error %}<p class="form-errors" role="alert">{{ error }}</p>{% endif %}
+            <label for="username">Username</label>
+            <input id="username" name="username" autocomplete="username" required autofocus>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button class="btn" type="submit">Log in</button>
+            <p class="auth-foot">New to KindHeart? <a href="{% url 'signup' %}">Create a donor account</a></p>
+        </form>
+    </div>
+</main>
+{% include 'partials/footer.html' %}
+</body>
+</html>

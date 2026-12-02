@@ -1,0 +1,35 @@
+{% extends "auth/campaign_base.html" %}
+{% block title %}{% if campaign %}Edit campaign{% else %}Create a campaign{% endif %}{% endblock %}
+{% block page_heading %}{% if campaign %}Edit Campaign{% else %}Campaigns{% endif %}{% endblock %}
+{% block content %}
+<section class="campaign-page-heading">
+    <div>
+        <p class="section-label">CAMPAIGN MANAGEMENT</p>
+        <h1>{% if campaign %}Edit campaign{% else %}Create a campaign{% endif %}</h1>
+        <p>Keep the campaign details clear so your team can coordinate with confidence.</p>
+    </div>
+</section>
+
+<section class="campaign-form-card">
+    <div class="capability-note">This project’s Campaign model does not currently store volunteer skills or special requirements. Existing volunteer numbers and campaign details remain available below.</div>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="campaign-form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="campaign-form-grid">
+            {% for field in form %}{% if field.name != 'categories' and field.name != 'custom_category' %}
+            <div class="campaign-field{% if field.name == 'description' %} campaign-field-wide{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<span class="campaign-field-error" role="alert">{{ error }}</span>{% endfor %}
+            </div>
+            {% endif %}{% endfor %}
+        </div>
+        {% include 'auth/partials/campaign_categories.html' %}
+        <div class="campaign-form-actions">
+            <button class="btn" type="submit">{% if campaign %}Save changes{% else %}Create campaign{% endif %}</button>
+            {% if campaign %}<a class="campaign-secondary-action" href="{% url 'campaign_detail' campaign.pk %}">Cancel</a>{% else %}<a class="campaign-secondary-action" href="{% url 'campaign_list' %}">Cancel</a>{% endif %}
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Donate | KindHeart</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+{% include 'partials/nav.html' %}
+
+<main class="donate-page">
+    {% if messages %}<div class="donate-messages" role="status">{% for message in messages %}{% if 'donation' in message.tags %}<p>{{ message }}</p>{% endif %}{% endfor %}</div>{% endif %}
+    <section class="donate-campaign-section" aria-labelledby="donate-campaign-heading">
+        <div class="donate-campaign-heading">
+            <p class="eyebrow">YOUR KINDNESS COUNTS</p>
+            <h1 id="donate-campaign-heading">Give a Little. Change a Lot.</h1>
+            <p>Choose an active campaign and help bring its goal within reach.</p>
+        </div>
+        <div class="donation-campaign-grid">
+            {% for campaign in campaigns %}
+            <article class="donation-campaign-card" data-campaign-card {% if forloop.counter > 6 %}hidden{% endif %}>
+                <div class="donation-campaign-image">
+                    {% if campaign.image_url %}
+                    <img src="{{ campaign.image_url }}" alt="{{ campaign.title }}" loading="lazy">
+                    <div class="donation-image-placeholder" role="img" aria-label="KindHeart campaign image placeholder" hidden><span>♡</span><small>KindHeart</small></div>
+                    {% else %}
+                    <div class="donation-image-placeholder" role="img" aria-label="No campaign image available"><span>♡</span><small>KindHeart</small></div>
+                    {% endif %}
+                    <span class="donation-campaign-status">{{ campaign.get_status_display }}</span>
+                </div>
+                <div class="donation-campaign-content">
+                    <h2>{{ campaign.title }}</h2>
+                    <div class="volunteer-campaign-description-wrap">
+                        <p class="donation-campaign-description" data-description-preview>{{ campaign.description|linebreaksbr }}</p>
+                        <button class="volunteer-campaign-more" type="button" aria-expanded="false" hidden>Read more <span aria-hidden="true">↓</span></button>
+                    </div>
+                    <div class="donation-progress-labels"><span>Raised <strong>₹{{ campaign.amount_collected|floatformat:2 }}</strong></span><span>Goal <strong>₹{{ campaign.donation_goal|floatformat:2 }}</strong></span></div>
+                    <div class="donation-progress" role="progressbar" aria-label="Fundraising progress for {{ campaign.title }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ campaign.progress_percent }}"><span style="width:{{ campaign.progress_percent }}%"></span></div>
+                    <p class="donation-remaining">₹{{ campaign.amount_remaining|floatformat:2 }} remaining</p>
+                    <a class="donate-now-button" href="{% url 'donate' %}?campaign={{ campaign.pk }}#donation-form" data-select-campaign="{{ campaign.pk }}">Donate Now</a>
+                </div>
+            </article>
+            {% empty %}
+            <div class="donation-campaign-empty"><h2>No active donation campaigns right now</h2><p>Please check back soon or make a general donation below.</p></div>
+            {% endfor %}
+        </div>
+        {% if has_more_campaigns %}<div class="donation-load-more-wrap"><button class="donation-load-more" type="button" id="load-more-campaigns">Load More</button></div>{% endif %}
+    </section>
+
+    <section class="donation-section" id="donation-form-section">
+        <div class="donation-intro">
+            <p class="section-label">MAKE AN IMPACT</p>
+            <h2>Every contribution helps.</h2>
+            <p>Choose one of the suggested amounts or enter a custom donation.</p>
+        </div>
+
+        <form method="post" action="{% url 'donate' %}" class="donation-form" id="donation-form">
+            {% csrf_token %}
+            <h2>Make a Donation</h2>
+            <div class="selected-campaign-note" id="selected-campaign-note" {% if not selected_campaign %}hidden{% endif %}>
+                <span>Donating towards</span>
+                <strong id="selected-campaign-title">{{ selected_campaign.title }}</strong>
+            </div>
+
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" value="{{ name_value }}" placeholder="Enter your full name" required>
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" value="{{ email_value }}" placeholder="Enter your email" required>
+
+            <label for="campaign">Campaign</label>
+            <select id="campaign" name="campaign">
+                <option value="">Where needed most</option>
+                {% for campaign in campaigns %}
+                <option value="{{ campaign.pk }}" data-title="{{ campaign.title }}" {% if selected_campaign_id == campaign.pk|stringformat:'s' %}selected{% endif %}>{{ campaign.title }} — ₹{{ campaign.amount_remaining|floatformat:2 }} remaining</option>
+                {% endfor %}
+            </select>
+
+            <label>Donation Amount (₹)</label>
+            <div class="amount-options">
+                <label><input type="radio" name="amount" value="100" {% if request.POST.amount == '100' %}checked{% endif %}> ₹100</label>
+                <label><input type="radio" name="amount" value="500" {% if request.POST.amount == '500' %}checked{% endif %}> ₹500</label>
+                <label><input type="radio" name="amount" value="1000" {% if request.POST.amount == '1000' %}checked{% endif %}> ₹1,000</label>
+            </div>
+
+            <label for="custom-amount">Add a custom amount (₹)</label>
+            <input type="number" id="custom-amount" name="custom_amount" value="{{ request.POST.custom_amount|default:'' }}" placeholder="Enter amount" min="1" step="0.01">
+
+            <label for="message">Message (Optional)</label>
+            <textarea id="message" name="message" rows="3" placeholder="Write an encouraging message...">{{ request.POST.message|default:'' }}</textarea>
+
+            <button type="submit" class="btn donate-btn">Continue with Donation ♥</button>
+            <p class="secure-note">♡ Thank you for choosing kindness.</p>
+        </form>
+    </section>
+</main>
+
+<footer><p>♡ KindHeart | Together, We Can Make a Difference.</p><p>© 2026 KindHeart. All rights reserved.</p></footer>
+<script>
+    (() => {
+        document.querySelectorAll('.volunteer-campaign-description-wrap').forEach(wrap => {
+            const description = wrap.querySelector('[data-description-preview]');
+            const toggle = wrap.querySelector('.volunteer-campaign-more');
+            if (!description || !toggle) return;
+            if (description.scrollHeight <= description.clientHeight + 1) return;
+            toggle.hidden = false;
+            toggle.addEventListener('click', () => {
+                const expanded = toggle.getAttribute('aria-expanded') === 'true';
+                description.classList.toggle('is-expanded', !expanded);
+                toggle.setAttribute('aria-expanded', String(!expanded));
+                toggle.innerHTML = expanded ? 'Read more <span aria-hidden="true">↓</span>' : 'Show less <span aria-hidden="true">↑</span>';
+            });
+        });
+
+        const campaignSelect = document.querySelector('#campaign');
+        const selectedNote = document.querySelector('#selected-campaign-note');
+        const selectedTitle = document.querySelector('#selected-campaign-title');
+        const campaignLinks = document.querySelectorAll('[data-select-campaign]');
+        const campaignNames = new Map(Array.from(campaignSelect.options)
+            .filter(option => option.value)
+            .map(option => [option.value, option.dataset.title]));
+
+        const showSelection = () => {
+            const id = campaignSelect.value;
+            selectedNote.hidden = !id;
+            selectedTitle.textContent = id ? campaignNames.get(id) || '' : '';
+        };
+        campaignSelect.addEventListener('change', showSelection);
+        campaignLinks.forEach(link => link.addEventListener('click', event => {
+            event.preventDefault();
+            campaignSelect.value = link.dataset.selectCampaign;
+            showSelection();
+            document.querySelector('#donation-form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            campaignSelect.focus({ preventScroll: true });
+        }));
+        showSelection();
+    })();
+
+    (() => {
+        const cards = Array.from(document.querySelectorAll('[data-campaign-card]'));
+        const loadMoreButton = document.querySelector('#load-more-campaigns');
+        const batchSize = 6;
+        let visibleCount = Math.min(batchSize, cards.length);
+        const updateCards = () => {
+            cards.forEach((card, index) => { card.hidden = index >= visibleCount; });
+            if (loadMoreButton) loadMoreButton.hidden = visibleCount >= cards.length;
+        };
+        if (loadMoreButton) {
+            loadMoreButton.addEventListener('click', () => {
+                visibleCount = Math.min(visibleCount + batchSize, cards.length);
+                updateCards();
+            });
+        }
+        updateCards();
+
+        document.querySelectorAll('.donation-campaign-image img').forEach(image => {
+            const showPlaceholder = () => {
+                image.hidden = true;
+                const placeholder = image.parentElement.querySelector('.donation-image-placeholder');
+                if (placeholder) placeholder.hidden = false;
+            };
+            image.addEventListener('error', showPlaceholder);
+            if (image.complete && image.naturalWidth === 0) showPlaceholder();
+        });
+    })();
+</script>
+</body>
+</html>

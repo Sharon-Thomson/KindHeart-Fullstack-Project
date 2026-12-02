@@ -1,0 +1,15 @@
+{% extends "auth/campaign_base.html" %}
+{% block title %}Delete {{ campaign.title }}{% endblock %}
+{% block content %}
+<section class="campaign-delete-card">
+    <p class="section-label">CAMPAIGN MANAGEMENT</p>
+    <h1>Delete this campaign?</h1>
+    <p>You’re about to delete <strong>{{ campaign.title }}</strong>. This action cannot be undone.</p>
+    <p class="campaign-delete-note">Campaign category links, volunteer applications and campaign updates will also be removed. Donation and notification records will remain, with their campaign link cleared.</p>
+    <form method="post" class="campaign-form-actions">
+        {% csrf_token %}
+        <button class="campaign-delete-button" type="submit">Delete campaign</button>
+        <a class="campaign-secondary-action" href="{% url 'campaign_detail' campaign.pk %}">Keep campaign</a>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "auth/campaign_base.html" %}
+{% block title %}Volunteer Applicant{% endblock %}
+{% block page_heading %}Volunteer Applicant{% endblock %}
+{% block content %}
+<section class="dashboard-heading"><div><p class="section-label">VOLUNTEER APPLICATION</p><h1>{{ application.donor.get_full_name|default:application.donor.username }}</h1><p>Campaign: <a href="{% url 'campaign_detail' application.campaign_id %}">{{ application.campaign.title }}</a></p></div><span class="campaign-status status-{{ application.status|lower }}">{{ application.get_status_display }}</span></section>
+<section class="campaign-detail-card">
+    <h2>Applicant details</h2>
+    <dl class="campaign-facts">
+        <div><dt>Name</dt><dd>{{ application.donor.get_full_name|default:application.donor.username }}</dd></div>
+        <div><dt>Email</dt><dd><a href="mailto:{{ application.donor.email }}">{{ application.donor.email }}</a></dd></div>
+        <div><dt>Phone</dt><dd>{{ application.donor.profile.phone|default:"Not provided" }}</dd></div>
+        <div><dt>Applied to</dt><dd>{{ application.campaign.title }}</dd></div>
+        <div><dt>Application date</dt><dd>{{ application.application_date|date:"F j, Y · g:i A" }}</dd></div>
+        <div><dt>Status</dt><dd>{{ application.get_status_display }}</dd></div>
+        <div><dt>Availability</dt><dd>{% if application.availability_start_date and application.availability_end_date %}{{ application.availability_start_date|date:"F j, Y" }} – {{ application.availability_end_date|date:"F j, Y" }}{% else %}{{ application.availability|default:"Not provided" }}{% endif %}</dd></div>
+        <div><dt>Skills and experience</dt><dd>{{ application.skills|linebreaksbr|default:"Not provided" }}</dd></div>
+    </dl>
+    <h3 class="campaign-category-heading">Applicant message</h3>
+    <p class="campaign-description">{{ application.message|linebreaksbr|default:"No message was included." }}</p>
+    {% if application.document %}<p><a href="{% url 'volunteer_document' application.pk %}">Download supporting document ({{ application.document.name|cut:"volunteer_documents/" }})</a></p>{% endif %}
+    {% if application.status == 'PENDING' %}<div class="inline-actions"><form method="post" action="{% url 'volunteer_action' application.pk %}">{% csrf_token %}<input type="hidden" name="status" value="APPROVED"><button class="small-action" type="submit">Approve application</button></form><form method="post" action="{% url 'volunteer_action' application.pk %}">{% csrf_token %}<input type="hidden" name="status" value="REJECTED"><button class="small-action secondary" type="submit">Reject application</button></form></div>{% endif %}
+</section>
+<a class="campaign-back-link" href="{% url 'volunteer_applications' %}">← Back to applications</a>
+{% endblock %}

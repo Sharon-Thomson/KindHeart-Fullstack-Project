@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Organizer dashboard | KindHeart</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav>
+        <h2 class="logo">KindHeart</h2>
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Public site</a>
+            <span class="nav-welcome">Organizer: {{ user.get_short_name|default:user.username }}</span>
+            <form method="post" action="{% url 'logout' %}" class="nav-logout">{% csrf_token %}<button type="submit">Log out</button></form>
+        </div>
+    </nav>
+    <main class="admin-panel">
+        <p class="section-label">KINDHEART MANAGEMENT</p>
+        <h1>Organizer dashboard</h1>
+        <p>Coordinate KindHeart campaigns and keep your community work moving.</p>
+        <div class="admin-links">
+            {% if user.profile.role == 'ADMIN' %}<a class="btn" href="{% url 'campaign_list' %}">Manage campaigns</a>{% endif %}
+            <a class="btn secondary-btn" href="/admin/">Open Django admin</a>
+            <a class="btn secondary-btn" href="{% url 'home' %}">View public website</a>
+        </div>
+    </main>
+    <footer><p>KindHeart · Together, We Can Make a Difference.</p></footer>
+</body>
+</html>

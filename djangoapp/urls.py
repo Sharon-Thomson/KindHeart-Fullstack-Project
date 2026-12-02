@@ -1,0 +1,30 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.home, name='home'),
+    path('about/', views.about, name='about'),
+    path('accounts/signup/', views.signup, name='signup'),
+    path('accounts/login/', views.user_login, name='login'),
+    path('accounts/logout/', views.user_logout, name='logout'),
+    path('profile/', views.donor_profile, name='profile'),
+    path('profile/notifications/<int:pk>/read/', views.mark_notification_read, name='mark_notification_read'),
+    path('profile/campaign-updates/<int:pk>/read/', views.mark_campaign_update_read, name='mark_campaign_update_read'),
+    path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
+    path('organizer/campaigns/', views.campaign_list, name='campaign_list'),
+    path('organizer/campaigns/create/', views.campaign_create, name='campaign_create'),
+    path('organizer/campaigns/<int:pk>/', views.campaign_detail, name='campaign_detail'),
+    path('organizer/campaigns/<int:pk>/edit/', views.campaign_edit, name='campaign_edit'),
+    path('organizer/campaigns/<int:pk>/delete/', views.campaign_delete, name='campaign_delete'),
+    path('organizer/volunteers/', views.volunteer_applications, name='volunteer_applications'),
+    path('organizer/volunteers/<int:pk>/', views.volunteer_detail, name='volunteer_detail'),
+    path('organizer/volunteers/<int:pk>/action/', views.volunteer_action, name='volunteer_action'),
+    path('organizer/donors/', views.donor_list, name='donor_list'),
+    path('organizer/donors/<int:pk>/', views.donor_detail, name='donor_detail'),
+    path('organizer/donors/<int:pk>/edit/', views.donor_edit, name='donor_edit'),
+    path('organizer/donors/<int:pk>/deactivate/', views.donor_deactivate, name='donor_deactivate'),
+    path('organizer/donors/<int:pk>/activate/', views.donor_activate, name='donor_activate'),
+    path('donate/', views.donate, name='donate'),
+    path('volunteer/', views.volunteer, name='volunteer'),
+    path('volunteer/applications/<int:pk>/document/', views.volunteer_document, name='volunteer_document'),
+]

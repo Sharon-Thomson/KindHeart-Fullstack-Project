@@ -1,0 +1,15 @@
+{% extends "auth/campaign_base.html" %}
+{% block title %}Edit Donor{% endblock %}
+{% block page_heading %}Edit Donor{% endblock %}
+{% block content %}
+<section class="dashboard-heading"><div><p class="section-label">DONOR PROFILE</p><h1>Edit donor details</h1><p>Update account contact information for {{ donor.get_full_name|default:donor.username }}.</p></div></section>
+<section class="campaign-form-card">
+    <form method="post" class="organizer-form" novalidate>
+        {% csrf_token %}
+        <div class="campaign-form-grid">
+            {% for field in form %}<div class="campaign-field{% if field.name == 'address' %} campaign-field-wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="campaign-field-error" role="alert">{{ error }}</span>{% endfor %}</div>{% endfor %}
+        </div>
+        <div class="campaign-form-actions"><button class="btn" type="submit">Save details</button><a class="campaign-secondary-action" href="{% url 'donor_detail' donor.pk %}">Cancel</a></div>
+    </form>
+</section>
+{% endblock %}

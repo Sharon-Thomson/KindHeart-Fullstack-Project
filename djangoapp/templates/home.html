@@ -1,0 +1,188 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KindHeart | Small acts, lasting change</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<nav class="site-nav" aria-label="Main navigation">
+    <a class="logo" href="{% url 'home' %}">♡ KindHeart</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation menu">
+        <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="primary-navigation">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="#about">About</a>
+        <a href="#campaigns">Campaigns</a>
+        <a href="{% url 'donate' %}">Donate</a>
+        <a href="{% url 'volunteer' %}">Volunteer</a>
+        {% if is_donor_account %}
+        <a href="{% url 'profile' %}">Profile</a>
+        <form class="site-nav-logout" method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Logout</button></form>
+        {% else %}
+        <a class="login-pill" href="{% url 'login' %}">Login / Sign Up</a>
+        {% endif %}
+    </div>
+</nav>
+
+<main>
+    <section class="landing-hero">
+        <div class="hero-copy">
+            <p class="eyebrow">A LITTLE KINDNESS GOES A LONG WAY</p>
+            <h1>Together, we can make <em>good things</em> happen.</h1>
+            <p>Real people. Real needs. Real change. Join a caring community creating brighter futures, one thoughtful act at a time.</p>
+            <div class="hero-actions">
+                <a class="btn" href="{% url 'donate' %}">Give with heart →</a>
+                <a class="btn secondary-btn" href="{% url 'volunteer' %}">Become a volunteer</a>
+            </div>
+            <div class="social-proof">♡ &nbsp; Kindness is already changing lives</div>
+        </div>
+        <div class="hero-photo">
+            <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Children sharing a joyful moment">
+        </div>
+    </section>
+
+    <section class="floating-cards" aria-label="Ways to get involved">
+        <a href="{% url 'donate' %}"><span>♡</span><div><b>Need Support?</b><small>Find a campaign close to your heart</small></div><i>↗</i></a>
+        <a href="{% url 'volunteer' %}"><span>✳</span><div><b>Want to Help?</b><small>Give your time and make a difference</small></div><i>↗</i></a>
+    </section>
+
+    <section class="campaign-section" id="campaigns">
+        <div class="section-heading">
+            <div><p class="eyebrow">WAYS TO MAKE AN IMPACT</p><h2>Causes that need <em>you.</em></h2></div>
+            <a class="text-link" href="{% url 'donate' %}">View All Campaigns →</a>
+        </div>
+        <div class="campaign-carousel" data-campaign-carousel data-count="{{ campaigns|length }}">
+            <div class="carousel-controls" aria-label="Campaign carousel controls">
+                <button class="carousel-arrow" type="button" data-carousel-prev aria-label="Previous campaigns">←</button>
+                <button class="carousel-arrow" type="button" data-carousel-next aria-label="Next campaigns">→</button>
+            </div>
+            <div class="campaign-viewport" data-carousel-viewport aria-label="Featured ongoing campaigns">
+                <div class="campaign-track" data-carousel-track>
+            {% for campaign in campaigns %}
+            <article class="campaign-card carousel-card">
+                <div class="campaign-image">
+                    {% if campaign.image_url %}
+                    <img src="{{ campaign.image_url }}" alt="{{ campaign.title }}" loading="lazy">
+                    {% else %}
+                    <img src="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Community members working together" loading="lazy">
+                    {% endif %}
+                    <span>{{ campaign.get_status_display }}</span>
+                </div>
+                <div class="campaign-body">
+                    <h3>{{ campaign.title }}</h3>
+                    {% if campaign.location_url %}<a class="location-link" href="{{ campaign.location_url }}" target="_blank" rel="noopener noreferrer">View Location ↗</a>{% endif %}
+                    <div class="progress-track" role="progressbar" aria-label="Fundraising progress for {{ campaign.title }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ campaign.progress_percent }}"><span style="width:{{ campaign.progress_percent }}%"></span></div>
+                    <div class="campaign-stats"><b>₹{{ campaign.amount_collected|floatformat:0 }} raised</b><span>Target ₹{{ campaign.donation_goal|floatformat:0 }}</span></div>
+                    <a class="support-campaign" href="{% url 'donate' %}?campaign={{ campaign.pk }}">Support This Campaign</a>
+                </div>
+            </article>
+            {% empty %}
+            <div class="empty-campaign"><h3>New opportunities are on the way</h3><p>Check back soon to see campaigns created by our organisers.</p></div>
+            {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="intro-section" id="about">
+        <p class="eyebrow">THE HEART OF KINDHEART</p>
+        <h2>Big change begins with <em>showing up.</em></h2>
+        <p>Our mission is to connect generous people with local causes and make it easier for communities to care for one another.</p>
+        <div class="about-pillars">
+            <article><h3>Our mission</h3><p>Bring people and meaningful causes together through simple, trusted ways to give and volunteer.</p></article>
+            <article><h3>Our vision</h3><p>Build a future where every community has the support and kindness it needs to thrive.</p></article>
+            <article><h3>Our purpose</h3><p>Help each act of generosity reach the people and projects where it can make a difference.</p></article>
+        </div>
+    </section>
+
+    <section class="quote-section" id="testimonials"><p class="eyebrow">KINDNESS, IN THEIR WORDS</p><h2>“I saw the difference my time could make. That feeling stays with you.”</h2><p>— A KindHeart volunteer</p></section>
+    <section class="faq-section" id="faq">
+        <p class="eyebrow">HERE TO HELP</p><h2>A few things you might be wondering.</h2>
+        <details><summary>How does my donation help?</summary><p>Your contribution goes directly toward the campaign you select, helping organisers meet the needs described on each campaign.</p></details>
+        <details><summary>Can I volunteer without donating?</summary><p>Absolutely. Choose an active campaign on our Volunteer page and submit an application. Your time and care are valuable gifts.</p></details>
+        <details><summary>How do I know which campaigns are active?</summary><p>Campaign listings are updated from our organisers’ dashboard and only active opportunities appear for donors and volunteers.</p></details>
+    </section>
+    <section class="contact-strip" id="contact"><div><p class="eyebrow">LET'S DO GOOD TOGETHER</p><h2>There’s a place for your kindness here.</h2></div><a class="btn" href="{% url 'donate' %}">Find your cause →</a></section>
+</main>
+{% include 'partials/footer.html' %}
+<script>
+    (() => {
+        const toggle = document.querySelector('.nav-toggle');
+        const navigation = document.querySelector('#primary-navigation');
+        if (!toggle || !navigation) return;
+        toggle.addEventListener('click', () => {
+            const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+            toggle.setAttribute('aria-expanded', String(!isOpen));
+            toggle.setAttribute('aria-label', isOpen ? 'Open navigation menu' : 'Close navigation menu');
+            navigation.classList.toggle('is-open', !isOpen);
+        });
+        navigation.addEventListener('click', (event) => {
+            if (event.target.closest('a')) {
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.setAttribute('aria-label', 'Open navigation menu');
+                navigation.classList.remove('is-open');
+            }
+        });
+    })();
+</script>
+<script>
+    (() => {
+        const carousel = document.querySelector('[data-campaign-carousel]');
+        if (!carousel) return;
+        const viewport = carousel.querySelector('[data-carousel-viewport]');
+        const track = carousel.querySelector('[data-carousel-track]');
+        const previous = carousel.querySelector('[data-carousel-prev]');
+        const next = carousel.querySelector('[data-carousel-next]');
+        const cards = Array.from(track.querySelectorAll('.carousel-card'));
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let paused = false;
+        let timer;
+
+        const visibleCards = () => window.innerWidth <= 600 ? 1 : window.innerWidth <= 900 ? 2 : 3;
+        const updateControls = () => {
+            const hasMore = cards.length > visibleCards();
+            previous.hidden = !hasMore;
+            next.hidden = !hasMore;
+            if (!hasMore) viewport.scrollTo({ left: 0, behavior: 'auto' });
+            return hasMore;
+        };
+        const move = (direction) => {
+            if (!updateControls()) return;
+            const cardWidth = cards[0].getBoundingClientRect().width;
+            const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+            const distance = (cardWidth + gap) * visibleCards();
+            const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+            const current = viewport.scrollLeft;
+            let target = direction > 0 ? current + distance : current - distance;
+            if (direction > 0 && current >= maxScroll - 2) target = 0;
+            else if (direction < 0 && current <= 2) target = maxScroll;
+            else target = Math.max(0, Math.min(target, maxScroll));
+            viewport.scrollTo({ left: target, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+        };
+        const startTimer = () => {
+            window.clearInterval(timer);
+            if (!paused && !reduceMotion.matches && cards.length > visibleCards()) {
+                timer = window.setInterval(() => move(1), 4500);
+            }
+        };
+
+        previous.addEventListener('click', () => { move(-1); startTimer(); });
+        next.addEventListener('click', () => { move(1); startTimer(); });
+        carousel.addEventListener('mouseenter', () => { paused = true; window.clearInterval(timer); });
+        carousel.addEventListener('mouseleave', () => { paused = false; startTimer(); });
+        carousel.addEventListener('focusin', () => { paused = true; window.clearInterval(timer); });
+        carousel.addEventListener('focusout', (event) => {
+            if (!carousel.contains(event.relatedTarget)) { paused = false; startTimer(); }
+        });
+        window.addEventListener('resize', () => { updateControls(); startTimer(); });
+        reduceMotion.addEventListener?.('change', startTimer);
+        updateControls();
+        startTimer();
+    })();
+</script>
+</body>
+</html>

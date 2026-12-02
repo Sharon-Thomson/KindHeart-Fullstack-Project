@@ -1,0 +1,92 @@
+{% extends "auth/campaign_base.html" %}
+{% block title %}{{ campaign.title }}{% endblock %}
+{% block page_heading %}{{ campaign.title }}{% endblock %}
+{% block content %}
+<section class="campaign-detail-heading">
+    <div><p class="section-label">CAMPAIGN DETAILS</p><h1>{{ campaign.title }}</h1><span class="campaign-status status-{{ campaign.status|lower }}">{{ campaign.get_status_display }}</span></div>
+    <a class="btn" href="{% url 'campaign_edit' campaign.pk %}">Edit campaign</a>
+</section>
+
+<nav class="campaign-tabs" aria-label="Campaign sections">
+    <a href="?tab=overview" {% if active_tab == 'overview' %}aria-current="page"{% endif %}>Overview</a>
+    <a href="?tab=donations" {% if active_tab == 'donations' %}aria-current="page"{% endif %}>Donations</a>
+    <a href="?tab=volunteers" {% if active_tab == 'volunteers' %}aria-current="page"{% endif %}>Volunteers</a>
+    <a href="?tab=updates" {% if active_tab == 'updates' %}aria-current="page"{% endif %}>Updates</a>
+</nav>
+
+{% if active_tab == 'overview' %}
+<section class="campaign-detail-card">
+    <p class="section-label">OVERVIEW</p>
+    <h2>About this campaign</h2>
+    <p class="campaign-description">{{ campaign.description|linebreaksbr }}</p>
+    <dl class="campaign-facts">
+        <div><dt>Location</dt><dd>{{ campaign.location }}</dd></div>
+        <div><dt>Start date</dt><dd>{{ campaign.start_date|date:"F j, Y" }}</dd></div>
+        <div><dt>End date</dt><dd>{{ campaign.end_date|date:"F j, Y" }}</dd></div>
+        <div><dt>Donation target</dt><dd>₹{{ campaign.donation_goal|floatformat:2 }}</dd></div>
+        <div><dt>Amount collected</dt><dd>₹{{ amount_collected|floatformat:2 }}</dd></div>
+        <div><dt>Volunteer target</dt><dd>{{ campaign.volunteer_goal }}</dd></div>
+    </dl>
+    {% if campaign_categories %}<h3 class="campaign-category-heading">Categories</h3><div class="category-chips">{% for relation in campaign_categories %}<span>{{ relation.category.name }}</span>{% endfor %}</div>{% endif %}
+</section>
+{% elif active_tab == 'donations' %}
+<section class="campaign-detail-card">
+    <div class="panel-heading"><div><p class="section-label">DONATIONS</p><h2>Contributions to this campaign</h2></div></div>
+    <div class="campaign-table-scroll"><table class="campaign-table">
+        <thead><tr><th>Donor</th><th>Email</th><th>Amount</th><th>Date</th><th>Payment</th></tr></thead>
+        <tbody>{% for donation in donations %}
+            <tr>
+                <td>{% if donation.donor %}{{ donation.donor.get_full_name|default:donation.donor.username }}{% else %}{{ donation.name }}{% endif %}</td>
+                <td>{% if donation.donor %}{{ donation.donor.email }}{% else %}{{ donation.email }}{% endif %}</td>
+                <td>₹{{ donation.amount|floatformat:2 }}</td><td>{{ donation.created_at|date:"M j, Y" }}</td>
+                <td>{% if donation.payment %}{{ donation.payment.get_status_display }} · {{ donation.payment.get_payment_method_display }}{% else %}No payment record{% endif %}</td>
+            </tr>
+        {% empty %}<tr><td colspan="5" class="campaign-empty">No donations have been linked to this campaign yet.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% elif active_tab == 'volunteers' %}
+<section class="campaign-detail-card">
+    <div class="panel-heading"><div><p class="section-label">VOLUNTEERS</p><h2>Volunteer applications</h2></div></div>
+    <div class="campaign-table-scroll"><table class="campaign-table">
+        <thead><tr><th>Applicant</th><th>Application date</th><th>Status</th><th>Message</th><th>Actions</th></tr></thead>
+        <tbody>{% for application in applications %}
+            <tr>
+                <td><a class="campaign-name-link" href="{% url 'volunteer_detail' application.pk %}">{{ application.donor.get_full_name|default:application.donor.username }}</a><span class="campaign-subtext">{{ application.donor.email }}</span></td>
+                <td>{{ application.application_date|date:"M j, Y" }}</td><td><span class="campaign-status status-{{ application.status|lower }}">{{ application.get_status_display }}</span></td>
+                <td>{{ application.message|truncatechars:100|default:"—" }}</td>
+                <td>{% if application.status == 'PENDING' %}<div class="inline-actions"><form method="post" action="{% url 'volunteer_action' application.pk %}">{% csrf_token %}<input type="hidden" name="status" value="APPROVED"><input type="hidden" name="source" value="campaign"><button class="small-action" type="submit">Approve</button></form><form method="post" action="{% url 'volunteer_action' application.pk %}">{% csrf_token %}<input type="hidden" name="status" value="REJECTED"><input type="hidden" name="source" value="campaign"><button class="small-action secondary" type="submit">Reject</button></form></div>{% else %}—{% endif %}</td>
+            </tr>
+        {% empty %}<tr><td colspan="5" class="campaign-empty">No volunteer applications for this campaign yet.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% else %}
+<section class="updates-layout">
+    <div class="updates-column">
+        <div class="panel-heading updates-heading"><div><p class="section-label">CAMPAIGN UPDATES</p><h2>Updates timeline</h2></div></div>
+        {% for update in updates %}
+        <article class="update-entry">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="update-entry-card">
+                <div class="update-meta"><span>{{ update.created_at|date:"F j, Y · g:i A" }}</span><span>By {{ update.admin.get_full_name|default:update.admin.username }}</span></div>
+                <h3>{{ update.title }}</h3><p>{{ update.content|linebreaksbr }}</p>
+                <div class="update-actions"><a href="?tab=updates&amp;edit_update={{ update.pk }}">Edit</a><form method="post" onsubmit="return confirm('Delete this campaign update?');">{% csrf_token %}<input type="hidden" name="action" value="delete_update"><input type="hidden" name="update_id" value="{{ update.pk }}"><button type="submit">Delete</button></form></div>
+            </div>
+        </article>
+        {% empty %}<p class="campaign-empty update-empty">No updates have been published yet.</p>{% endfor %}
+    </div>
+    <aside class="update-composer-column">
+        <details class="update-composer" {% if editing_update or update_form.is_bound %}open{% endif %}>
+            <summary>{% if editing_update %}Edit update{% else %}Post New Update{% endif %}</summary>
+            <form method="post" class="organizer-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="{% if editing_update %}edit_update{% else %}publish_update{% endif %}">
+                {% if editing_update %}<input type="hidden" name="update_id" value="{{ editing_update.pk }}">{% endif %}
+                {% for field in update_form %}<div class="campaign-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="campaign-field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+                <button class="btn" type="submit">{% if editing_update %}Save update{% else %}Publish update{% endif %}</button>
+                {% if editing_update %}<a class="campaign-secondary-action" href="?tab=updates">Cancel edit</a>{% endif %}
+            </form>
+        </details>
+    </aside>
+</section>
+{% endif %}
+{% endblock %}

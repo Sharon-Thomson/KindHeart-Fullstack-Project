@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Organizer Portal{% endblock %} | KindHeart</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/campaigns.css' %}?v=sidebar-3">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="organizer-page">
+    <aside class="organizer-sidebar" aria-label="Organizer sidebar">
+        <a class="organizer-brand" href="{% url 'admin_dashboard' %}"><span class="brand-heart" aria-hidden="true">♥</span><span>KindHeart<small>ORGANISER PORTAL</small></span></a>
+        <nav class="organizer-nav" aria-label="Organizer navigation">
+            <a href="{% url 'admin_dashboard' %}" title="Dashboard" aria-label="Dashboard" {% if request.resolver_match.url_name == 'admin_dashboard' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Dashboard</span></a>
+            <a href="{% url 'campaign_list' %}" title="Campaigns" aria-label="Campaigns" {% if request.resolver_match.url_name == 'campaign_list' or request.resolver_match.url_name == 'campaign_detail' or request.resolver_match.url_name == 'campaign_edit' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Campaigns</span></a>
+            <a href="{% url 'volunteer_applications' %}" title="Volunteer Applications" aria-label="Volunteer Applications" {% if request.resolver_match.url_name == 'volunteer_applications' or request.resolver_match.url_name == 'volunteer_detail' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">♧</span><span class="nav-label">Volunteer Applications</span></a>
+            <a href="{% url 'donor_list' %}" title="All Donors" aria-label="All Donors" {% if request.resolver_match.url_name == 'donor_list' or request.resolver_match.url_name == 'donor_detail' or request.resolver_match.url_name == 'donor_edit' %}aria-current="page"{% endif %}><span class="nav-icon" aria-hidden="true">♡</span><span class="nav-label">All Donors</span></a>
+        </nav>
+    </aside>
+    <div class="organizer-shell">
+        <header class="organizer-header">
+            <div class="header-tools">
+                <button class="notification-icon" type="button" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+                <span class="header-profile">{{ user.get_short_name|default:user.username }}</span>
+                <form class="header-logout" method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+            </div>
+        </header>
+        <div class="organizer-pagebar">
+            <h1>{% block page_heading %}KindHeart Organiser Portal{% endblock %}</h1>
+            {% if request.resolver_match.url_name == 'admin_dashboard' %}<div class="session-summary" role="status">
+                {% if welcome_back %}<p>Welcome back, {{ request.user.username }}!</p>{% endif %}
+                <span class="login-role">Logged in as {{ dashboard_role }}</span>
+                {% if last_visit %}<p>Your last visit was: {{ last_visit|date:"F j, Y, g:i A" }}</p>{% else %}<p>This is your first visit!</p>{% endif %}
+            </div>{% endif %}
+            {% if request.resolver_match.url_name == 'admin_dashboard' or request.resolver_match.url_name == 'campaign_list' %}
+            <form class="header-search" method="get" action="{% if request.resolver_match.url_name == 'admin_dashboard' %}{% url 'admin_dashboard' %}{% else %}{% url 'campaign_list' %}{% endif %}">
+                <span aria-hidden="true">⌕</span><label class="visually-hidden" for="portal-search">Search campaigns</label><input id="portal-search" type="search" name="q" value="{{ search }}" placeholder="Search campaigns">
+                {% if campaign_filter %}<input type="hidden" name="campaign_filter" value="{{ campaign_filter }}">{% endif %}{% if period %}<input type="hidden" name="period" value="{{ period }}">{% endif %}
+            </form>
+            {% endif %}
+        </div>
+        {% if messages %}<div class="organizer-messages" role="status">{% for message in messages %}<p class="{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+        <main class="organizer-content">{% block content %}{% endblock %}</main>
+    </div>
+</body>
+</html>

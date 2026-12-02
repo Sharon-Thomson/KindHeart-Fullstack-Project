@@ -1,0 +1,50 @@
+{% extends "auth/campaign_base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_heading %}Overview{% endblock %}
+{% block content %}
+<section class="dashboard-panel campaign-dashboard-panel">
+    <div class="panel-heading campaign-table-heading">
+        <div><h2>Campaign Performance</h2><p>Fundraising and volunteer progress across your campaigns.</p></div>
+        <div class="campaign-filter" aria-label="Filter campaigns">
+            <a class="{% if campaign_filter == 'all' %}selected{% endif %}" href="?campaign_filter=all{% if search %}&amp;q={{ search|urlencode }}{% endif %}{% if period %}&amp;period={{ period }}{% endif %}">All campaigns</a>
+            <a class="{% if campaign_filter == 'ongoing' %}selected{% endif %}" href="?campaign_filter=ongoing{% if search %}&amp;q={{ search|urlencode }}{% endif %}{% if period %}&amp;period={{ period }}{% endif %}">Ongoing</a>
+            <a class="{% if campaign_filter == 'completed' %}selected{% endif %}" href="?campaign_filter=completed{% if search %}&amp;q={{ search|urlencode }}{% endif %}{% if period %}&amp;period={{ period }}{% endif %}">Completed</a>
+        </div>
+    </div>
+    <div class="campaign-table-scroll"><table class="campaign-table">
+        <thead><tr><th>Campaign</th><th>Amount collected</th><th>Volunteers</th><th>Status</th><th>Campaign dates</th><th></th></tr></thead>
+        <tbody>{% for campaign in campaigns %}
+            <tr>
+                <td><a class="campaign-name-link" href="{% url 'campaign_detail' campaign.pk %}">{{ campaign.title }}</a><span class="campaign-subtext">{{ campaign.location }}</span></td>
+                <td>₹{{ campaign.amount_collected|floatformat:2 }}</td><td>{{ campaign.volunteer_count }}{% if campaign.volunteer_goal %} / {{ campaign.volunteer_goal }}{% endif %}</td>
+                <td><span class="campaign-status status-{{ campaign.status|lower }}">{{ campaign.get_status_display }}</span></td>
+                <td>{{ campaign.start_date|date:"M j, Y" }} – {{ campaign.end_date|date:"M j, Y" }}</td>
+                <td><a class="table-view-link" href="{% url 'campaign_detail' campaign.pk %}">View details</a></td>
+            </tr>
+        {% empty %}<tr><td class="campaign-empty" colspan="6">No campaigns match this filter.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+
+<section class="summary-grid" aria-label="Organisation summary">
+    <article class="summary-card"><span>Total Donations Collected</span><strong>₹{{ total_donations|floatformat:2 }}</strong></article>
+    <article class="summary-card"><span>Active Campaigns</span><strong>{{ ongoing_count }}</strong></article>
+    <article class="summary-card"><span>Completed Campaigns</span><strong>{{ completed_count }}</strong></article>
+    <article class="summary-card"><span>Pending Volunteer Applications</span><strong>{{ pending_volunteers }}</strong></article>
+</section>
+
+<section class="dashboard-panel trend-panel">
+    <div class="panel-heading trend-heading"><div><h2>Donation Trends</h2><p>Completed payments and legacy gifts without a separate payment record.</p></div>
+        <div class="campaign-filter" aria-label="Donation trend period"><a class="{% if period == 'monthly' %}selected{% endif %}" href="?period=monthly&amp;campaign_filter={{ campaign_filter }}{% if search %}&amp;q={{ search|urlencode }}{% endif %}">Monthly</a><a class="{% if period == 'weekly' %}selected{% endif %}" href="?period=weekly&amp;campaign_filter={{ campaign_filter }}{% if search %}&amp;q={{ search|urlencode }}{% endif %}">Weekly</a></div>
+    </div>
+    <div class="trend-chart-wrap">
+        <div class="trend-y-labels"><span>₹{{ chart_max|floatformat:0 }}</span><span>₹{{ chart_mid|floatformat:0 }}</span><span>₹0</span></div>
+        <svg class="trend-chart" viewBox="0 0 700 205" role="img" aria-label="{{ period|title }} donation trend">
+            <title>{{ period|title }} donations collected</title>
+            <line class="chart-gridline" x1="48" y1="24" x2="690" y2="24"/><line class="chart-gridline" x1="48" y1="99" x2="690" y2="99"/><line class="chart-gridline" x1="48" y1="175" x2="690" y2="175"/>
+            <polyline class="trend-line" points="{{ chart_points }}"/>
+            {% for point in chart_values %}<circle class="trend-point" cx="{{ point.x }}" cy="{{ point.y }}" r="4"><title>{{ point.label }}: ₹{{ point.total|floatformat:2 }}</title></circle>{% endfor %}
+        </svg>
+    </div>
+    <div class="trend-x-labels" style="grid-template-columns: repeat({{ chart_values|length }}, minmax(0, 1fr))">{% for point in chart_values %}<span>{{ point.label }}</span>{% endfor %}</div>
+</section>
+{% endblock %}

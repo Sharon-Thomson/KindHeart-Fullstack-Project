@@ -1,0 +1,25 @@
+{% extends "auth/campaign_base.html" %}
+{% block title %}All Donors{% endblock %}
+{% block page_heading %}All Donors{% endblock %}
+{% block content %}
+<section class="dashboard-heading">
+    <div><p class="section-label">COMMUNITY DIRECTORY</p><h1>All Donors</h1><p>Review donor contact details and contribution history.</p></div>
+</section>
+<section class="dashboard-panel">
+    <div class="panel-heading donor-toolbar">
+        <div class="status-filter"><a href="?status=all{% if search %}&amp;q={{ search|urlencode }}{% endif %}" {% if status_filter == 'all' %}aria-current="page"{% endif %}>All</a><a href="?status=active{% if search %}&amp;q={{ search|urlencode }}{% endif %}" {% if status_filter == 'active' %}aria-current="page"{% endif %}>Active</a><a href="?status=inactive{% if search %}&amp;q={{ search|urlencode }}{% endif %}" {% if status_filter == 'inactive' %}aria-current="page"{% endif %}>Deactivated</a></div>
+        <form method="get" class="search-form"><input type="hidden" name="status" value="{{ status_filter }}"><label class="visually-hidden" for="donor-search">Search donors</label><input id="donor-search" type="search" name="q" value="{{ search }}" placeholder="Search name, email or phone"><button type="submit">Search</button></form>
+    </div>
+    <div class="campaign-table-scroll"><table class="campaign-table">
+        <thead><tr><th>Donor</th><th>Email</th><th>Phone</th><th>Registered</th><th>Total donated</th><th>Donations</th><th>Account</th></tr></thead>
+        <tbody>{% for donor in donors %}
+            <tr>
+                <td><a class="campaign-name-link" href="{% url 'donor_detail' donor.pk %}">{{ donor.get_full_name|default:donor.username }}</a></td>
+                <td>{{ donor.email|default:"—" }}</td><td>{{ donor.profile.phone|default:"—" }}</td>
+                <td>{{ donor.date_joined|date:"M j, Y" }}</td><td>₹{{ donor.total_donated|floatformat:2 }}</td><td>{{ donor.donation_count }}</td>
+                <td><span class="campaign-status {% if donor.is_active %}status-active{% else %}status-cancelled{% endif %}">{% if donor.is_active %}Active{% else %}Deactivated{% endif %}</span></td>
+            </tr>
+        {% empty %}<tr><td colspan="7" class="campaign-empty">No donor accounts found.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% endblock %}

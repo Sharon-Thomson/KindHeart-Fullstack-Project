@@ -1,0 +1,23 @@
+{% extends "auth/campaign_base.html" %}
+{% block title %}Volunteer Applications{% endblock %}
+{% block page_heading %}Volunteer Applications{% endblock %}
+{% block content %}
+<section class="dashboard-heading">
+    <div><p class="section-label">COMMUNITY TEAM</p><h1>Volunteer Applications</h1><p>Review applicants and update their status.</p></div>
+</section>
+<section class="dashboard-panel">
+    <div class="panel-heading application-toolbar">
+        <div class="status-filter">
+            <a href="?status=all{% if search %}&amp;q={{ search|urlencode }}{% endif %}" {% if status_filter == 'all' %}aria-current="page"{% endif %}>All</a>
+            {% for value,label in statuses %}<a href="?status={{ value }}{% if search %}&amp;q={{ search|urlencode }}{% endif %}" {% if status_filter == value %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+        </div>
+        <form method="get" class="search-form"><input type="hidden" name="status" value="{{ status_filter }}"><label class="visually-hidden" for="application-search">Search applications</label><input id="application-search" type="search" name="q" value="{{ search }}" placeholder="Search applicant or campaign"><button type="submit">Search</button></form>
+    </div>
+    <div class="campaign-table-scroll"><table class="campaign-table">
+        <thead><tr><th>Applicant</th><th>Campaign</th><th>Application date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>{% for application in applications %}
+            <tr><td><a class="campaign-name-link" href="{% url 'volunteer_detail' application.pk %}">{{ application.donor.get_full_name|default:application.donor.username }}</a><span class="campaign-subtext">{{ application.donor.email }}</span></td><td><a href="{% url 'campaign_detail' application.campaign_id %}">{{ application.campaign.title }}</a></td><td>{{ application.application_date|date:"M j, Y" }}</td><td><span class="campaign-status status-{{ application.status|lower }}">{{ application.get_status_display }}</span></td><td>{% if application.status == 'PENDING' %}<div class="inline-actions"><form method="post" action="{% url 'volunteer_action' application.pk %}">{% csrf_token %}<input type="hidden" name="status" value="APPROVED"><button class="small-action" type="submit">Approve</button></form><form method="post" action="{% url 'volunteer_action' application.pk %}">{% csrf_token %}<input type="hidden" name="status" value="REJECTED"><button class="small-action secondary" type="submit">Reject</button></form></div>{% else %}<a href="{% url 'volunteer_detail' application.pk %}">View details</a>{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="5" class="campaign-empty">No applications found.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+{% endblock %}

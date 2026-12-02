@@ -1,0 +1,12 @@
+{% extends "auth/campaign_base.html" %}
+{% block title %}Deactivate Donor{% endblock %}
+{% block page_heading %}Deactivate Donor{% endblock %}
+{% block content %}
+<section class="campaign-delete-card">
+    <p class="section-label">DONOR ACCOUNT</p>
+    <h1>Deactivate this account?</h1>
+    <p><strong>{{ donor.get_full_name|default:donor.username }}</strong> will no longer be able to sign in.</p>
+    <p class="campaign-delete-note">This only deactivates the account. Donation and payment history, volunteer applications and the donor profile will be kept.</p>
+    <form method="post" class="campaign-form-actions">{% csrf_token %}<button class="campaign-delete-button" type="submit">Confirm deactivation</button><a class="campaign-secondary-action" href="{% url 'donor_detail' donor.pk %}">Cancel</a></form>
+</section>
+{% endblock %}

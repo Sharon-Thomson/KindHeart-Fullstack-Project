@@ -1,0 +1,264 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Profile | KindHeart</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+</head>
+<body class="donor-profile-page">
+{% include 'partials/nav.html' %}
+<main class="profile-main">
+    <header class="profile-heading">
+        {% if form.instance.profile_image %}<img class="profile-avatar profile-avatar-image" src="{{ form.instance.profile_image.url }}" alt="{{ donor_name }} profile picture">{% else %}<span class="profile-avatar" aria-label="{{ donor_name }} initials">{{ profile_initials }}</span>{% endif %}
+        <div class="profile-welcome-copy">
+            <p class="eyebrow">YOUR KINDHEART ACCOUNT</p>
+            <h1>Welcome, {{ donor_name }}</h1>
+            <p>Your details, giving history and campaign activity in one place.</p>
+        </div>
+    </header>
+    <div class="session-summary" role="status">
+        {% if welcome_back %}<p>Welcome back, {{ request.user.username }}!</p>{% endif %}
+        <span class="login-role">Logged in as {{ dashboard_role }}</span>
+        {% if last_visit %}<p>Your last visit was: {{ last_visit|date:"F j, Y, g:i A" }}</p>{% else %}<p>This is your first visit!</p>{% endif %}
+    </div>
+    {% if messages %}<div class="profile-messages" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+
+    <section class="profile-section" id="personal-information">
+        <div class="profile-section-heading"><p class="eyebrow">ACCOUNT DETAILS</p><h2>Personal Information</h2></div>
+        <div class="profile-personal-grid">
+            <div class="profile-personal-card">
+            <dl class="profile-summary">
+                <div><dt>Full name</dt><dd>{{ request.user.get_full_name|default:request.user.username }}</dd></div>
+                <div><dt>Email address</dt><dd>{{ request.user.email|default:"Not provided" }}</dd></div>
+                <div><dt>Phone</dt><dd>{{ form.instance.phone|default:"Not provided" }}</dd></div>
+                <div><dt>Address</dt><dd>{{ form.instance.address|default:"Not provided"|linebreaksbr }}</dd></div>
+            </dl>
+            </div>
+            <details class="profile-edit-disclosure"{% if profile_editing %} open{% endif %}>
+                <summary class="profile-button">Edit Profile</summary>
+                <form class="profile-form" method="post" enctype="multipart/form-data" action="{% url 'profile' %}">
+                    {% csrf_token %}
+                    <h3>Edit personal information</h3>
+                    {% if form.non_field_errors %}<div class="profile-errors">{{ form.non_field_errors }}</div>{% endif %}
+                    {% for field in form %}
+                    <div class="profile-field{% if field.name == 'address' %} profile-field-wide{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}<small class="profile-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    {% endfor %}
+                    <div class="profile-field profile-field-wide profile-image-actions">
+                        <small>JPG, JPEG, PNG or WEBP, up to 5 MB.</small>
+                        {% if form.instance.profile_image %}<button class="profile-button-secondary" type="submit" name="remove_profile_image" value="1" formnovalidate>Remove Profile Picture</button>{% endif %}
+                    </div>
+                    <div class="profile-form-actions">
+                        <button class="profile-button" type="submit">Save Changes</button>
+                        <a class="profile-button-secondary" href="{% url 'profile' %}#personal-information">Cancel</a>
+                    </div>
+                </form>
+            </details>
+        </div>
+    </section>
+
+    <section class="profile-section" id="my-donations">
+        <div class="profile-section-heading"><p class="eyebrow">YOUR GENEROSITY</p><h2>My Donations</h2></div>
+        <div class="donation-summary-grid">
+            <article class="donation-summary-card"><span>Total Donated</span><strong>₹{{ total_donated|floatformat:2 }}</strong></article>
+            <article class="donation-summary-card"><span>Number of Donations</span><strong>{{ successful_donation_count }}</strong></article>
+        </div>
+        <div class="profile-paged-section" data-paged-section data-page-size="3">
+        <div class="profile-record-list">
+            {% for donation in donations %}
+            <article class="profile-record" data-page-item>
+                <div class="profile-record-heading">
+                    <div><h3>{% if donation.campaign %}{{ donation.campaign.title }}{% else %}{{ donation.cause }}{% endif %}</h3><p>{{ donation.created_at|date:"F j, Y · g:i A" }}</p></div>
+                    <strong class="donation-amount">₹{{ donation.amount|floatformat:2 }}</strong>
+                </div>
+                <div class="profile-record-meta"><span>Donation date: {{ donation.created_at|date:"M j, Y" }}</span><span class="profile-status status-{{ donation.profile_payment_status|lower }}">{{ donation.profile_payment_status }}</span></div>
+                <details class="profile-details"><summary>View Donation Details</summary>
+                    <dl><div><dt>Campaign</dt><dd>{% if donation.campaign %}{{ donation.campaign.title }}{% else %}{{ donation.cause }}{% endif %}</dd></div>
+                    <div><dt>Amount</dt><dd>₹{{ donation.amount|floatformat:2 }}</dd></div>
+                    <div><dt>Payment status</dt><dd>{{ donation.profile_payment_status }}</dd></div>
+                    <div><dt>Payment method</dt><dd>{{ donation.profile_payment_method }}</dd></div>
+                    <div><dt>Transaction reference</dt><dd>{{ donation.profile_transaction_reference|default:"Not recorded" }}</dd></div>
+                    {% if donation.message %}<div><dt>Your message</dt><dd>{{ donation.message|linebreaksbr }}</dd></div>{% endif %}
+                </dl>
+                </details>
+            </article>
+            {% empty %}<p class="profile-empty" data-page-empty>Your donations will appear here.</p>{% endfor %}
+        </div>
+        <nav class="profile-pagination" aria-label="Donation history pages" data-pagination>
+            <span data-page-range aria-live="polite">0 of 0</span>
+            <div><button type="button" data-page-prev aria-label="Previous donations" disabled>←</button><button type="button" data-page-next aria-label="Next donations" disabled>→</button></div>
+        </nav>
+        </div>
+    </section>
+
+    <section class="profile-section" id="my-volunteering">
+        <div class="profile-section-heading"><p class="eyebrow">TIME AND CARE</p><h2>My Volunteering</h2></div>
+        <div class="profile-paged-section" data-paged-section data-page-size="3">
+        <div class="profile-record-list">
+            {% for application in applications %}
+            <article class="profile-record" data-page-item>
+                <div class="profile-record-heading">
+                    <div><h3>{{ application.campaign.title }}</h3><p>Applied {{ application.application_date|date:"F j, Y · g:i A" }}</p></div>
+                    <span class="profile-status status-{{ application.status|lower }}">{{ application.get_status_display }}</span>
+                </div>
+                <details class="profile-details"><summary>View Application Details</summary>
+                    <dl><div><dt>Campaign</dt><dd>{{ application.campaign.title }}</dd></div>
+                    <div><dt>Application date</dt><dd>{{ application.application_date|date:"F j, Y · g:i A" }}</dd></div>
+                    <div><dt>Status</dt><dd>{{ application.get_status_display }}</dd></div>
+                    {% if application.document %}<div><dt>Supporting document</dt><dd><a href="{% url 'volunteer_document' application.pk %}">{{ application.document.name|cut:"volunteer_documents/" }}</a></dd></div>{% endif %}
+                    {% if application.skills %}<div><dt>Skills and experience</dt><dd>{{ application.skills|linebreaksbr }}</dd></div>{% endif %}
+                    {% if application.availability_start_date or application.availability_end_date %}<div><dt>Availability</dt><dd>{{ application.availability_start_date|date:"F j, Y" }} – {{ application.availability_end_date|date:"F j, Y" }}</dd></div>{% elif application.availability %}<div><dt>Availability</dt><dd>{{ application.availability }}</dd></div>{% endif %}
+                    {% if application.status == 'APPROVED' %}
+                    <div><dt>Volunteering dates</dt><dd>{{ application.campaign.start_date|date:"F j, Y" }} – {{ application.campaign.end_date|date:"F j, Y" }}</dd></div>
+                    {% if application.campaign.description %}<div><dt>Campaign instructions</dt><dd>{{ application.campaign.description|linebreaksbr }}</dd></div>{% endif %}
+                    {% endif %}
+                    {% if application.message %}<div><dt>Your message</dt><dd>{{ application.message|linebreaksbr }}</dd></div>{% endif %}
+                </dl>
+                </details>
+            </article>
+            {% empty %}<p class="profile-empty" data-page-empty>Your volunteer applications will appear here.</p>{% endfor %}
+        </div>
+        <nav class="profile-pagination" aria-label="Volunteer applications pages" data-pagination>
+            <span data-page-range aria-live="polite">0 of 0</span>
+            <div><button type="button" data-page-prev aria-label="Previous volunteer applications" disabled>←</button><button type="button" data-page-next aria-label="Next volunteer applications" disabled>→</button></div>
+        </nav>
+        </div>
+    </section>
+
+    <section class="profile-section" id="campaign-updates">
+        <div class="profile-section-heading"><p class="eyebrow">STAY CONNECTED</p><h2>Campaign Updates</h2><p>Updates and notifications for campaigns you have supported or applied to volunteer for.</p></div>
+        <div class="profile-subsection">
+            <h3>Notifications</h3>
+            <div class="profile-paged-section" data-paged-section data-page-size="3" data-empty-all="You have no campaign notifications yet." data-empty-unread="No unread notifications." data-empty-read="No read notifications yet.">
+                <div class="profile-read-filters" role="group" aria-label="Filter notifications">
+                    <button type="button" class="selected" data-read-filter="all" aria-pressed="true">All</button>
+                    <button type="button" data-read-filter="unread" aria-pressed="false">Unread</button>
+                    <button type="button" data-read-filter="read" aria-pressed="false">Read</button>
+                </div>
+                <div class="profile-record-list">
+                    {% for notification in notifications %}
+                    <article class="profile-record notification-record{% if not notification.is_read %} is-unread{% endif %}" data-page-item data-read="{{ notification.is_read|yesno:'true,false' }}">
+                        <div class="profile-record-heading"><div><h4>{{ notification.title }}</h4><p>{% if notification.campaign %}{{ notification.campaign.title }} &middot; {% endif %}{{ notification.created_at|date:"F j, Y &middot; g:i A" }}</p></div><span class="profile-status{% if notification.is_read %} status-completed{% else %} status-pending{% endif %}" data-read-indicator>{% if notification.is_read %}Read{% else %}Unread{% endif %}</span></div>
+                        <p class="profile-notification-message">{{ notification.message }}</p>
+                        {% if not notification.is_read %}<form class="profile-read-form" method="post" action="{% url 'mark_notification_read' notification.pk %}">{% csrf_token %}<button class="profile-text-button" type="submit">Mark as Read</button></form>{% endif %}
+                    </article>
+                    {% empty %}<p class="profile-empty" data-page-empty>You have no campaign notifications yet.</p>{% endfor %}
+                </div>
+                <nav class="profile-pagination" aria-label="Notification pages" data-pagination>
+                    <span data-page-range aria-live="polite">0 of 0</span>
+                    <div><button type="button" data-page-prev aria-label="Previous notifications" disabled>&larr;</button><button type="button" data-page-next aria-label="Next notifications" disabled>&rarr;</button></div>
+                </nav>
+            </div>
+        </div>
+        <div class="profile-subsection">
+            <h3>Campaign updates</h3>
+            <div class="profile-paged-section" data-paged-section data-page-size="3" data-empty-all="There are no updates for your campaigns yet." data-empty-unread="No unread campaign updates." data-empty-read="No read campaign updates yet.">
+                <div class="profile-read-filters" role="group" aria-label="Filter campaign updates">
+                    <button type="button" class="selected" data-read-filter="all" aria-pressed="true">All</button>
+                    <button type="button" data-read-filter="unread" aria-pressed="false">Unread</button>
+                    <button type="button" data-read-filter="read" aria-pressed="false">Read</button>
+                </div>
+                <div class="profile-record-list">
+                    {% for update in campaign_updates %}
+                    <article class="profile-record{% if not update.is_read %} update-record-is-unread{% endif %}" data-page-item data-read="{{ update.is_read|yesno:'true,false' }}">
+                        <div class="profile-record-heading"><div><p class="eyebrow">{{ update.campaign.title }}</p><h4>{{ update.title }}</h4><p>Published {{ update.created_at|date:"F j, Y &middot; g:i A" }}</p></div><span class="profile-status{% if update.is_read %} status-completed{% else %} status-pending{% endif %}" data-read-indicator>{% if update.is_read %}Read{% else %}Unread{% endif %}</span></div>
+                        <details class="profile-details"><summary>Read full update</summary><div class="profile-update-content">{{ update.content|linebreaksbr }}</div></details>
+                        {% if not update.is_read %}<form class="profile-read-form" method="post" action="{% url 'mark_campaign_update_read' update.pk %}">{% csrf_token %}<button class="profile-text-button" type="submit">Mark as Read</button></form>{% endif %}
+                    </article>
+                    {% empty %}<p class="profile-empty" data-page-empty>There are no updates for your campaigns yet.</p>{% endfor %}
+                </div>
+                <nav class="profile-pagination" aria-label="Campaign update pages" data-pagination>
+                    <span data-page-range aria-live="polite">0 of 0</span>
+                    <div><button type="button" data-page-prev aria-label="Previous campaign updates" disabled>&larr;</button><button type="button" data-page-next aria-label="Next campaign updates" disabled>&rarr;</button></div>
+                </nav>
+            </div>
+        </div>
+    </section>
+</main>
+<footer><span>♡ KindHeart</span><span>Compassion, made possible together.</span><a href="{% url 'home' %}">Back home</a></footer>
+<script>
+(() => {
+    document.querySelectorAll('[data-paged-section]').forEach(section => {
+        const items = Array.from(section.querySelectorAll('[data-page-item]'));
+        const emptyState = section.querySelector('[data-page-empty]');
+        const range = section.querySelector('[data-page-range]');
+        const previous = section.querySelector('[data-page-prev]');
+        const next = section.querySelector('[data-page-next]');
+        const filters = Array.from(section.querySelectorAll('[data-read-filter]'));
+        const pageSize = Number(section.dataset.pageSize) || 3;
+        let page = 0;
+        let filter = 'all';
+
+        const render = () => {
+            const filtered = items.filter(item => filter === 'all' || item.dataset.read === String(filter === 'read'));
+            const pageCount = Math.ceil(filtered.length / pageSize);
+            page = Math.min(page, Math.max(pageCount - 1, 0));
+            const start = page * pageSize;
+            const end = Math.min(start + pageSize, filtered.length);
+            const shown = new Set(filtered.slice(start, end));
+            items.forEach(item => { item.hidden = !shown.has(item); });
+            if (emptyState) {
+                emptyState.hidden = filtered.length > 0;
+                const emptyKey = filter === 'all' ? 'emptyAll' : `empty${filter[0].toUpperCase()}${filter.slice(1)}`;
+                emptyState.textContent = section.dataset[emptyKey] || emptyState.textContent;
+            }
+            if (range) range.textContent = filtered.length ? `${start + 1}–${end} of ${filtered.length}` : '0 of 0';
+            if (previous) previous.disabled = page === 0;
+            if (next) next.disabled = pageCount === 0 || page >= pageCount - 1;
+        };
+
+        filters.forEach(button => button.addEventListener('click', () => {
+            filter = button.dataset.readFilter;
+            page = 0;
+            filters.forEach(option => {
+                const selected = option === button;
+                option.classList.toggle('selected', selected);
+                option.setAttribute('aria-pressed', String(selected));
+            });
+            render();
+        }));
+        previous?.addEventListener('click', () => { if (page > 0) { page -= 1; render(); } });
+        next?.addEventListener('click', () => { page += 1; render(); });
+
+        section.querySelectorAll('.profile-read-form').forEach(form => form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'X-CSRFToken': form.querySelector('[name="csrfmiddlewaretoken"]').value,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                if (!response.ok || response.redirected) throw new Error('Unable to update read status.');
+                const result = await response.json();
+                if (!result.is_read) throw new Error('Read status was not saved.');
+                const item = form.closest('[data-page-item]');
+                item.dataset.read = 'true';
+                item.classList.remove('is-unread', 'update-record-is-unread');
+                const indicator = item.querySelector('[data-read-indicator]');
+                indicator.textContent = 'Read';
+                indicator.classList.remove('status-pending');
+                indicator.classList.add('status-completed');
+                form.remove();
+                render();
+            } catch (error) {
+                button.disabled = false;
+                button.setAttribute('aria-label', 'Could not mark as read. Try again.');
+            }
+        }));
+        render();
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Volunteer | KindHeart</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+{% include 'partials/nav.html' %}
+{% if messages %}
+<div class="volunteer-messages" role="status">
+    {% for message in messages %}{% if 'volunteer' in message.tags %}<p>{{ message }}</p>{% endif %}{% endfor %}
+</div>
+{% endif %}
+<main class="listing-page volunteer-listing-page">
+    <section class="donate-campaign-section" aria-labelledby="volunteer-campaign-heading">
+        <div class="donate-campaign-heading">
+            <p class="eyebrow">LEND A HAND</p>
+            <h1 id="volunteer-campaign-heading">Your time can change a life.</h1>
+            <p>Choose an active campaign and apply to join the people making it happen.</p>
+        </div>
+        <div class="donation-campaign-grid volunteer-campaign-grid">
+            {% for campaign in campaigns %}
+            <article class="donation-campaign-card volunteer-campaign-card">
+                <div class="donation-campaign-image">
+                    {% if campaign.image_url %}
+                    <img src="{{ campaign.image_url }}" alt="{{ campaign.title }}" loading="lazy">
+                    <div class="donation-image-placeholder" role="img" aria-label="KindHeart campaign image placeholder" hidden><span>♡</span><small>KindHeart</small></div>
+                    {% else %}
+                    <div class="donation-image-placeholder" role="img" aria-label="No campaign image available"><span>♡</span><small>KindHeart</small></div>
+                    {% endif %}
+                    <span class="donation-campaign-status">{{ campaign.get_status_display }}</span>
+                </div>
+                <div class="donation-campaign-content">
+                    <h2>{{ campaign.title }}</h2>
+                    <div class="volunteer-campaign-description-wrap">
+                        <p class="donation-campaign-description" data-description-preview>{{ campaign.description|linebreaksbr }}</p>
+                        <button class="volunteer-campaign-more" type="button" aria-expanded="false" hidden>Read more <span aria-hidden="true">↓</span></button>
+                    </div>
+                    <p class="volunteer-campaign-dates"><strong>Volunteering dates:</strong> {{ campaign.start_date|date:"F j, Y" }} – {{ campaign.end_date|date:"F j, Y" }}</p>
+                    {% if campaign.location_url %}<a class="volunteer-location-link" href="{{ campaign.location_url }}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>View location</a>{% endif %}
+                    <p class="volunteers-needed">{% if campaign.volunteer_goal %}<strong>{{ campaign.volunteers_needed }}</strong> volunteer{{ campaign.volunteers_needed|pluralize }} needed{% else %}<strong>Volunteers welcome</strong>{% endif %}</p>
+                    <button class="donate-now-button volunteer-now-button volunteer-apply-link" type="button" data-campaign="{{ campaign.pk }}">Volunteer Now</button>
+                </div>
+            </article>
+            {% empty %}
+            <div class="donation-campaign-empty"><h2>No active volunteer opportunities right now</h2><p>Please check back soon for new ways to get involved.</p></div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="volunteer-application" id="application-form" aria-labelledby="application-heading">
+        <p class="eyebrow">YOUR APPLICATION</p><h2 id="application-heading">Apply to volunteer</h2>
+        {% if user.is_authenticated %}<div class="volunteer-identity-grid"><label>Full Name<input type="text" value="{{ user.get_full_name|default:user.username }}" readonly></label><label>Email Address<input type="email" value="{{ user.email }}" readonly></label></div>
+        {% else %}<p class="volunteer-identity"><a href="{% url 'login' %}?next={% url 'volunteer' %}#application-form">Log in</a> as a donor to submit an application.</p>{% endif %}
+        <form method="post" enctype="multipart/form-data" class="volunteer-form" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="volunteer-form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            {% for field in form %}<div class="volunteer-field{% if field.name == 'message' or field.name == 'skills' or field.name == 'document' %} volunteer-field-wide{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>{{ field }}
+                {% if field.name == 'document' %}<small>PDF, DOC, or DOCX · maximum 5 MB</small><div class="volunteer-file-choice" id="volunteer-file-choice" hidden><span id="volunteer-file-name"></span><button type="button" id="volunteer-file-remove">Remove</button></div>{% endif %}
+                {% for error in field.errors %}<p class="volunteer-field-error">{{ error }}</p>{% endfor %}
+            </div>{% endfor %}
+            <button class="btn secondary-btn" type="submit" {% if not user.is_authenticated %}disabled{% endif %}>Submit Volunteer Application</button>
+        </form>
+    </section>
+</main>
+<footer><span>♡ KindHeart</span><a href="{% url 'home' %}">Back home</a></footer>
+<script>
+(() => {
+  const select = document.getElementById('id_campaign');
+  document.querySelectorAll('.volunteer-campaign-description-wrap').forEach(wrap => {
+    const description = wrap.querySelector('[data-description-preview]');
+    const toggle = wrap.querySelector('.volunteer-campaign-more');
+    if (!description || !toggle) return;
+    if (description.scrollHeight <= description.clientHeight + 1) return;
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      description.classList.toggle('is-expanded', !expanded);
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      toggle.innerHTML = expanded ? 'Read more <span aria-hidden="true">↓</span>' : 'Show less <span aria-hidden="true">↑</span>';
+    });
+  });
+  document.querySelectorAll('.volunteer-apply-link').forEach(button => button.addEventListener('click', () => {
+    if (select) select.value = button.dataset.campaign;
+    document.getElementById('application-form').scrollIntoView({behavior: 'smooth'});
+    select?.focus({preventScroll: true});
+  }));
+  const input = document.getElementById('id_document');
+  const choice = document.getElementById('volunteer-file-choice');
+  const filename = document.getElementById('volunteer-file-name');
+  const showFile = () => { choice.hidden = !input.files.length; filename.textContent = input.files[0]?.name || ''; };
+  input?.addEventListener('change', showFile);
+  document.getElementById('volunteer-file-remove')?.addEventListener('click', () => { input.value = ''; showFile(); });
+  document.querySelectorAll('.donation-campaign-image img').forEach(image => {
+    const showPlaceholder = () => { image.hidden = true; const placeholder = image.parentElement.querySelector('.donation-image-placeholder'); if (placeholder) placeholder.hidden = false; };
+    image.addEventListener('error', showPlaceholder);
+    if (image.complete && image.naturalWidth === 0) showPlaceholder();
+  });
+})();
+</script>
+</body>
+</html>
