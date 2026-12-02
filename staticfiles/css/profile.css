@@ -1,0 +1,97 @@
+.donor-profile-page { overflow-x:hidden; }
+.session-summary { display:flex; align-items:center; flex-wrap:wrap; gap:8px 18px; padding:11px 15px; margin:0 0 18px; border:1px solid #D9CBB588; border-radius:10px; background:#fffdf9; color:#665b58; font-size:13px; }
+.session-summary p { margin:0; }
+.session-summary p:first-child { color:#795448; font-weight:700; }
+.login-role { padding:4px 9px; border-radius:20px; background:#e8efe6; color:#596B55; font-size:12px; font-weight:700; }
+.donor-profile-page .profile-main { width:min(1240px,94%); }
+.donor-profile-page .profile-heading { display:flex; align-items:center; gap:20px; padding:8px 0 6px; margin-bottom:36px; }
+.profile-avatar { display:grid; flex:0 0 68px; width:68px; height:68px; place-items:center; border:3px solid #D9CBB5; border-radius:50%; background:#596B55; color:#F7F0E6; font:600 23px Georgia,serif; box-shadow:0 6px 18px #79544820; }
+.profile-avatar-image { display:block; object-fit:cover; }
+.profile-image-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#665b58; }
+.profile-welcome-copy h1 { margin:0; color:#795448; font:500 clamp(34px,4vw,48px)/1.14 Georgia,serif; letter-spacing:-.5px; }
+.profile-welcome-copy .eyebrow { margin-bottom:5px; }
+.profile-welcome-copy>p:last-child { margin-top:8px; color:#665b58; font-size:15px; line-height:1.6; }
+.donor-profile-page .profile-section { padding:32px; margin:24px 0; }
+.donor-profile-page .profile-section-heading { margin-bottom:24px; }
+.donor-profile-page .profile-section-heading h2 { font-size:clamp(28px,3vw,36px); }
+.donor-profile-page .profile-personal-grid { grid-template-columns:1fr; gap:18px; }
+.profile-personal-card { padding:8px 22px; border:1px solid #D9CBB588; border-radius:15px; background:#fffdf9; }
+.donor-profile-page .profile-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:30px; }
+.donor-profile-page .profile-summary>div { min-width:0; padding:16px 0; }
+.donor-profile-page .profile-summary dt,.donor-profile-page .profile-record dt { font-size:13px; }
+.donor-profile-page .profile-summary dd,.donor-profile-page .profile-record dd { font-size:15px; line-height:1.55; }
+.profile-edit-disclosure { width:max-content; max-width:100%; }
+.profile-edit-disclosure>summary { display:inline-flex; align-items:center; justify-content:center; list-style:none; }
+.profile-edit-disclosure>summary::-webkit-details-marker { display:none; }
+.profile-edit-disclosure[open] { width:100%; }
+.profile-edit-disclosure[open]>summary { margin-bottom:14px; }
+.donor-profile-page .profile-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 18px; padding:24px; border:1px solid #D9CBB588; background:#F7F0E6; }
+.donor-profile-page .profile-form h3,.donor-profile-page .profile-form .profile-errors { grid-column:1/-1; }
+.donor-profile-page .profile-field { min-width:0; margin:0; }
+.donor-profile-page .profile-field-wide { grid-column:1/-1; }
+.donor-profile-page .profile-field label { margin-bottom:6px; font-size:14px; }
+.donor-profile-page .profile-field input,.donor-profile-page .profile-field textarea { min-height:46px; font-size:15px; }
+.donor-profile-page .profile-field textarea { min-height:105px; resize:vertical; }
+.profile-form-actions { grid-column:1/-1; display:flex; align-items:center; flex-wrap:wrap; gap:11px; margin-top:4px; }
+.donor-profile-page .profile-button,.profile-button-secondary { min-height:44px; display:inline-flex; align-items:center; justify-content:center; padding:10px 19px; border-radius:24px; font-size:14px; font-weight:700; text-decoration:none; }
+.profile-button-secondary { border:1px solid #596B55; background:transparent; color:#596B55; }
+.profile-button-secondary:hover { background:#e8efe6; }
+.donation-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:0 0 20px; }
+.donation-summary-card { display:flex; min-height:92px; align-items:center; justify-content:space-between; gap:15px; padding:18px 22px; border:1px solid #D9CBB5aa; border-radius:15px; background:#F7F0E6; }
+.donation-summary-card span { color:#665b58; font-size:14px; font-weight:700; }
+.donation-summary-card strong { color:#596B55; font:600 24px Georgia,serif; }
+.donor-profile-page .profile-record-list { gap:16px; }
+.donor-profile-page .profile-record { padding:21px 23px; border-radius:15px; box-shadow:0 5px 18px #7954480a; }
+.donor-profile-page .profile-record-heading h3,.donor-profile-page .profile-record-heading h4 { font-size:21px; }
+.donor-profile-page .profile-record-heading p { font-size:14px; }
+.donor-profile-page .donation-amount { color:#B66F5D; font:600 23px Georgia,serif; white-space:nowrap; }
+.donor-profile-page .profile-record-meta { align-items:center; font-size:14px; }
+.donor-profile-page .profile-status { padding:6px 12px; font-size:13px; }
+.donor-profile-page .status-completed,.donor-profile-page .status-approved { background:#e8efe6; color:#596B55; }
+.donor-profile-page .status-pending { background:#f4ead7; color:#795448; }
+.donor-profile-page .status-failed,.donor-profile-page .status-rejected { background:#f8e9e5; color:#9f392f; }
+.donor-profile-page .status-refunded { background:#eee7dc; color:#795448; }
+.donor-profile-page .profile-details { margin-top:15px; }
+.donor-profile-page .profile-details summary { font-size:14px; }
+.donor-profile-page .profile-details dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:28px; }
+.donor-profile-page .profile-subsection { margin-top:30px; }
+.donor-profile-page .profile-subsection>h3 { margin-bottom:14px; color:#795448; font:500 24px Georgia,serif; }
+.donor-profile-page .profile-notification-message,.donor-profile-page .profile-update-content { font-size:15px; line-height:1.7; }
+.donor-profile-page .profile-empty { padding:21px; border:1px dashed #D9CBB5; font-size:15px; }
+.donor-profile-page .profile-text-button { font-size:14px; }
+.profile-paged-section { min-width:0; }
+.profile-pagination { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; color:#786b60; font-size:13px; }
+.profile-pagination>div { display:flex; gap:8px; }
+.profile-pagination button { display:grid; width:38px; height:38px; place-items:center; border:1px solid #D9CBB5; border-radius:50%; background:#F7F0E6; color:#596B55; font:700 20px/1 "Trebuchet MS",Arial,sans-serif; cursor:pointer; }
+.profile-pagination button:hover:not(:disabled) { background:#e8efe6; }
+.profile-pagination button:disabled { opacity:.45; cursor:not-allowed; }
+.profile-read-filters { display:flex; width:max-content; max-width:100%; flex-wrap:wrap; gap:4px; padding:4px; margin:0 0 14px; border-radius:9px; background:#F7F0E6; }
+.profile-read-filters button { padding:7px 13px; border:0; border-radius:6px; background:transparent; color:#795448; font:700 13px "Trebuchet MS",Arial,sans-serif; cursor:pointer; }
+.profile-read-filters button.selected { background:#fff; color:#B66F5D; box-shadow:0 1px 5px #7954481a; }
+.profile-read-filters button:focus-visible,.profile-pagination button:focus-visible { outline:2px solid #B66F5D; outline-offset:2px; }
+.update-record-is-unread { border-left:4px solid #B66F5D !important; }
+@media(max-width:760px) {
+    .donor-profile-page .profile-main { width:calc(100% - 28px); padding-top:32px; }
+    .donor-profile-page .profile-section { padding:23px 18px; }
+    .donor-profile-page .profile-heading { align-items:flex-start; gap:14px; margin-bottom:28px; }
+    .profile-avatar { flex-basis:56px; width:56px; height:56px; font-size:20px; }
+    .donor-profile-page .profile-personal-grid { grid-template-columns:1fr; }
+    .donor-profile-page .profile-record { padding:17px; }
+}
+@media(max-width:520px) {
+    .donor-profile-page .profile-main { width:calc(100% - 22px); }
+    .donor-profile-page .profile-section { padding:20px 14px; }
+    .donor-profile-page .profile-heading { gap:11px; }
+    .profile-avatar { flex-basis:48px; width:48px; height:48px; font-size:18px; }
+    .profile-welcome-copy h1 { font-size:31px; }
+    .profile-welcome-copy>p:last-child { font-size:14px; }
+    .donor-profile-page .profile-summary,.donor-profile-page .profile-details dl,.donation-summary-grid { grid-template-columns:1fr; }
+    .donation-summary-card { min-height:75px; }
+    .donor-profile-page .profile-form { grid-template-columns:1fr; padding:18px; }
+    .donor-profile-page .profile-form h3,.donor-profile-page .profile-form .profile-errors,.donor-profile-page .profile-field-wide,.profile-form-actions { grid-column:1; }
+    .donor-profile-page .profile-record-heading { flex-direction:row; }
+    .donor-profile-page .profile-record-heading>strong { white-space:normal; }
+    .donor-profile-page .profile-status { font-size:12px; }
+    .profile-form-actions { align-items:stretch; }
+    .profile-form-actions>* { flex:1 1 auto; }
+}
