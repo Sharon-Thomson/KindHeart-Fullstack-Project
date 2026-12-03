@@ -28,7 +28,7 @@
         {% include 'auth/partials/campaign_categories.html' %}
         <div class="campaign-form-actions">
             <button class="btn" type="submit">{% if campaign %}Save changes{% else %}Create campaign{% endif %}</button>
-            {% if campaign %}<a class="campaign-secondary-action" href="{% url 'campaign_detail' campaign.pk %}">Cancel</a>{% else %}<a class="campaign-secondary-action" href="{% url 'campaign_list' %}">Cancel</a>{% endif %}
+            {% if campaign %}<a class="campaign-secondary-action" href="{% url 'campaign_detail' campaign.pk %}">Cancel</a><a class="campaign-danger-action" href="{% url 'campaign_delete' campaign.pk %}">Delete campaign</a>{% else %}<a class="campaign-secondary-action" href="{% url 'campaign_list' %}">Cancel</a>{% endif %}
         </div>
     </form>
 </section>

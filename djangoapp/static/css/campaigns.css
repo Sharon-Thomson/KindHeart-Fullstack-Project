@@ -284,7 +284,7 @@ body.organizer-page {
 .campaign-back-link { color: var(--kh-terracotta-dark); display: inline-block; font-size: 12px; font-weight: 700; margin-top: 16px; text-decoration: none; }
 .campaign-row-actions a, .campaign-detail-actions a { text-decoration: none; }
 .campaign-detail-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; }
-.campaign-danger-action { background: #fff; border: 1px solid #D9CBB5; border-radius: 6px; color: #795448; font-size: 12px; font-weight: 700; padding: 10px 13px; text-decoration: none; }
+.campaign-danger-action { background: #fff; border: 1px solid #B94A48; border-radius: 6px; color: #A13B39; font-size: 12px; font-weight: 700; padding: 10px 13px; text-decoration: none; }
 .campaign-form-card { max-width: 960px; padding: clamp(18px, 3vw, 32px); }
 .campaign-delete-card { margin: 25px auto; max-width: 680px; padding: clamp(20px, 4vw, 38px); }
 .campaign-delete-card h1 { color: var(--kh-brown); font-size: 29px; margin: 5px 0 11px; }

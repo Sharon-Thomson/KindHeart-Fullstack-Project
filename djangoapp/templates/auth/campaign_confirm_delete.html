@@ -4,11 +4,11 @@
 <section class="campaign-delete-card">
     <p class="section-label">CAMPAIGN MANAGEMENT</p>
     <h1>Delete this campaign?</h1>
-    <p>You’re about to delete <strong>{{ campaign.title }}</strong>. This action cannot be undone.</p>
-    <p class="campaign-delete-note">Campaign category links, volunteer applications and campaign updates will also be removed. Donation and notification records will remain, with their campaign link cleared.</p>
+    <p>Are you sure you want to delete <strong>{{ campaign.title }}</strong>? This action cannot be undone.</p>
+    <p class="campaign-delete-note">{% if has_related_records %}This campaign has{% if donations %} donation records{% endif %}{% if donations and volunteer_applications or donations and updates %},{% endif %}{% if volunteer_applications %} volunteer applications{% endif %}{% if volunteer_applications and updates %},{% endif %}{% if updates %} campaign updates{% endif %}. Deletion is blocked while these records exist so they are preserved.{% else %}This will also remove the campaign’s category links. No donations, volunteer applications, or campaign updates are attached.{% endif %}</p>
     <form method="post" class="campaign-form-actions">
         {% csrf_token %}
-        <button class="campaign-delete-button" type="submit">Delete campaign</button>
+        {% if not has_related_records %}<button class="campaign-delete-button" type="submit">Delete campaign</button>{% endif %}
         <a class="campaign-secondary-action" href="{% url 'campaign_detail' campaign.pk %}">Keep campaign</a>
     </form>
 </section>

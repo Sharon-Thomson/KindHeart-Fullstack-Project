@@ -739,12 +739,27 @@ def campaign_detail(request, pk):
 @require_http_methods(["GET", "POST"])
 def campaign_delete(request, pk):
     campaign = get_object_or_404(Campaign, pk=pk)
+    related_records = {
+        "donations": campaign.donations.exists(),
+        "volunteer_applications": campaign.volunteer_applications.exists(),
+        "updates": campaign.updates.exists(),
+    }
     if request.method == "POST":
+        if any(related_records.values()):
+            messages.error(
+                request,
+                "This campaign cannot be deleted while it has donations, volunteer applications, or campaign updates. Those records must be preserved.",
+            )
+            return redirect("campaign_delete", pk=campaign.pk)
         title = campaign.title
         campaign.delete()
         messages.success(request, f'Campaign “{title}” was deleted.')
         return redirect("campaign_list")
-    return render(request, "auth/campaign_confirm_delete.html", {"campaign": campaign})
+    return render(request, "auth/campaign_confirm_delete.html", {
+        "campaign": campaign,
+        "has_related_records": any(related_records.values()),
+        **related_records,
+    })
 
 
 @login_required
